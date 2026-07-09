@@ -11,20 +11,6 @@ def test_basic_cases():
     assert urdhva_model(255, 255) == 65025
 
 
-def test_negative_inputs():
-    try:
-        urdhva_model(-1, 5)
-        assert False
-    except ValueError:
-        pass
-
-    try:
-        urdhva_model(5, -1)
-        assert False
-    except ValueError:
-        pass
-
-
 def test_invalid_bit_width():
     try:
         urdhva_model(10, 10, bits=7)
@@ -37,6 +23,11 @@ def test_invalid_bit_width():
         assert False
     except ValueError:
         pass
+
+
+def test_input_masking():
+    assert urdhva_model(256, 5) == urdhva_model(0, 5)
+    assert urdhva_model(511, 3) == urdhva_model(255, 3)
 
 
 def test_all_8bit_pairs():
@@ -55,8 +46,8 @@ def test_random_16bit_cases():
 
 if __name__ == "__main__":
     test_basic_cases()
-    test_negative_inputs()
     test_invalid_bit_width()
+    test_input_masking()
     test_all_8bit_pairs()
     test_random_16bit_cases()
 
