@@ -1,7 +1,7 @@
 import secrets
 import string
 
-from vedic.diffusion import vedic_mix
+from vedic.urdhva import urdhva_model
 
 
 CHARACTER_SET = (
@@ -14,36 +14,32 @@ CHARACTER_SET = (
 LIMIT = (256 // len(CHARACTER_SET)) * len(CHARACTER_SET)
 
 
-def generate_password(
-    length: int = 16,
-    vedic_mixing: bool = True,
-) -> str:
+def _vedic_mix(value: int, position: int) -> int:
+    multiplier = ((position * 37 + 11) % 256) | 1
+    return urdhva_model(value, multiplier, bits=8) & 0xFF
 
-    if length <= 0:
-        raise ValueError(
-            "Password length must be positive."
-        )
+
+def generate_password(length: int = 16, vedic_mixing: bool = True) -> str:
+    if length < 8:
+        raise ValueError("Password length must be at least 8.")
 
     password = []
 
     while len(password) < length:
-
         value = secrets.randbits(8)
 
         if vedic_mixing:
-            value = vedic_mix(
-                value,
-                len(password),
+            value = _vedic_mix(
+                value=value,
+                position=len(password)
             )
 
         if value >= LIMIT:
             continue
 
-        password.append(
-            CHARACTER_SET[
-                value % len(CHARACTER_SET)
-            ]
-        )
+        index = value % len(CHARACTER_SET)
+
+        password.append(CHARACTER_SET[index])
 
     secrets.SystemRandom().shuffle(password)
 
