@@ -26,6 +26,5 @@ def merge_state(words: tuple[int, int, int, int])->bytes:
             raise ValueError(
                 "Each word must fit inside 64 bits"
             )
-    return  struct.pack("4Q", *words)
+    return  struct.pack(">4Q", *words)
 
-s = generate_state()
