@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Tuple
 
 MASK_64 = (1 << 64) - 1
 

@@ -15,13 +15,13 @@ def urdhva_model(a : int, b : int, bits : int = 8)->int:
     a_lo = a & half_mask
     b_lo = b & half_mask
 
-    verticle_lo = a_lo * b_lo
-    verticle_hi = a_hi * b_hi
+    vertical_lo = a_lo * b_lo
+    vertical_hi = a_hi * b_hi
     crosswise = ((a_hi * b_lo) + (a_lo * b_hi))
     product = (
-    (verticle_hi << bits) +
+    (vertical_hi << bits) +
     (crosswise << half) +
-    verticle_lo
+    vertical_lo
     )
 
     return product
