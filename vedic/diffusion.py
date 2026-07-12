@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+
 from vedic.operations import (
     rotate_left,
     fold_product,
@@ -9,54 +11,80 @@ from vedic.urdhva import urdhva_model
 
 MASK_64 = (1 << 64) - 1
 
-ROT_A = 13
-ROT_B = 29
+
+def derive_odd_multiplier(
+    seed: bytes,
+    round_number: int,
+    word_number: int,
+) -> int:
+    """
+    Derive a seed- and round-dependent odd 64-bit multiplier.
+
+    The multiplier is keyed on the seed via SHA3-256, plus the current
+    round and word index, so every word in every round gets a distinct,
+    unpredictable multiplier instead of a fixed constant. Forcing the
+    result to be odd guarantees the Urdhva multiplication step below is
+    a bijection (see ``tests/test_bijection.py``).
+    """
+    context = (
+        b"VEDIC-MULTIPLIER"
+        + round_number.to_bytes(4, "big")
+        + word_number.to_bytes(4, "big")
+    )
+
+    digest = hashlib.sha3_256(seed + context).digest()
+    multiplier = int.from_bytes(digest[:8], "big")
+
+    # Force the multiplier to be odd and nonzero.
+    return multiplier | 1
 
 
 def diffuse_word(
-    current: int,
-    neighbour1: int,
-    neighbour2: int,
-    neighbour3: int,
+    words: tuple[int, int, int, int],
+    index: int,
+    seed: bytes,
+    round_number: int,
 ) -> int:
     """
     Diffuse one 64-bit state word.
 
-    The new word depends on the current word and all three
-    neighbouring words.
+    The new word depends on the current word, its neighbour, and the
+    opposite word in the ring, mixed with a seed-and-round-derived
+    multiplier so the transform differs every round.
     """
+    current = words[index]
+    neighbour = words[(index + 1) % 4]
+    opposite = words[(index + 2) % 4]
 
-    # Rotate the first neighbour.
-    rotated = rotate_left(neighbour1, ROT_A)
+    multiplier = derive_odd_multiplier(seed, round_number, index)
 
-    # Temporary multiplier.
-    multiplier = (current ^ rotated) & MASK_64
-
-    # Force odd.
-    multiplier |= 1
-
-    # Urdhva multiplication.
-    product = urdhva_model(
-        current,
-        multiplier,
-        bits=64,
+    cross_input = (
+        current
+        ^ rotate_left(
+            neighbour,
+            7 + round_number + index,
+        )
     )
 
-    # Fold the 128-bit product.
-    mixed = fold_product(product)
+    product = urdhva_model(cross_input, multiplier, bits=64)
+    folded = fold_product(product)
 
-    # Rotate again.
-    mixed = rotate_left(mixed, ROT_B)
+    result = (
+        folded
+        ^ rotate_left(
+            opposite,
+            17 + index + round_number,
+        )
+        ^ round_number
+    ) & MASK_64
 
-    # Mix the remaining neighbours.
-    mixed ^= neighbour2
-    mixed ^= neighbour3
-
-    return mixed & MASK_64
+    return result
 
 
 def diffuse_state(
     words: tuple[int, int, int, int],
+    seed: bytes,
+    round_number: int,
 ) -> tuple[int, int, int, int]:
     """
     Perform one complete diffusion round.
@@ -70,19 +98,7 @@ def diffuse_state(
             "Expected exactly four state words."
         )
 
-    w0, w1, w2, w3 = words
-
-    n0 = diffuse_word(w0, w1, w2, w3)
-
-    n1 = diffuse_word(w1, w2, w3, w0)
-
-    n2 = diffuse_word(w2, w3, w0, w1)
-
-    n3 = diffuse_word(w3, w0, w1, w2)
-
-    return (
-        n0,
-        n1,
-        n2,
-        n3,
+    return tuple(
+        diffuse_word(words, index, seed, round_number)
+        for index in range(4)
     )

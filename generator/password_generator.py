@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import secrets
 import string
 
 from vedic.state import (
@@ -33,15 +34,34 @@ MIN_LENGTH = 12
 # Block size (in bytes) drawn from the SHAKE-256 stream per iteration.
 BLOCK_SIZE = 64
 
+# Domain-separation tag, matching the research model exactly.
+DOMAIN_TAG = b"VEDIC-PASSWORD-GENERATOR-V1"
 
-def _condition_state(state: bytes) -> bytes:
-    """
-    Condition the final state using SHA3-512.
 
-    SHA3 is used only as a deterministic conditioning stage.
-    It does not add entropy.
+def _create_conditioned_seed() -> bytes:
     """
-    return hashlib.sha3_512(state).digest()
+    Obtain fresh entropy and condition it using SHA3-512.
+
+    Two independent 32-byte draws are taken: ``raw_seed``, which feeds
+    the Vedic diffusion network, and ``additional_randomness``, which
+    never passes through the diffusion network at all. Both are hashed
+    together with the diffused output and a domain-separation tag, so
+    the final password's security does not depend solely on the custom
+    Vedic diffusion network being correct.
+    """
+    raw_seed = generate_state()
+    additional_randomness = generate_state()
+
+    words = split_state(raw_seed)
+    words = run_rounds(words, raw_seed)
+    diffused_seed = merge_state(words)
+
+    return hashlib.sha3_512(
+        raw_seed
+        + additional_randomness
+        + diffused_seed
+        + DOMAIN_TAG
+    ).digest()
 
 
 def _vedic_mix(value: int, position: int) -> int:
@@ -135,20 +155,9 @@ def generate_password(length: int = 16, vedic_mixing: bool = True) -> str:
             f"Use a password length of at least {MIN_LENGTH}"
         )
 
-    # Generate initial 256-bit state.
-    state = generate_state()
-
-    # Split into four 64-bit words.
-    words = split_state(state)
-
-    # Run the diffusion network.
-    words = run_rounds(words)
-
-    # Merge back into a 256-bit state.
-    state = merge_state(words)
-
-    # Condition with SHA3.
-    digest = _condition_state(state)
+    # Obtain and condition the seed (raw + additional randomness +
+    # diffused output + domain tag).
+    digest = _create_conditioned_seed()
 
     # Produce password.
     return _extract_characters(digest, length, vedic_mixing)
