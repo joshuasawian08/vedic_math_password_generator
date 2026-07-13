@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="VedicPassGen — a cryptographically secure password generator enhanced with Vedic Mathematics-inspired high-diffusion transformations."
+    >
+
+    <title>VedicPassGen | Secure Password Generator</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- ==================================================
+             HEADER
+             ================================================== -->
+
+        <header class="site-header">
+
+            <div class="brand-icon" aria-hidden="true">
+                ॐ
+            </div>
+
+            <div class="brand-text">
+                <h1>VedicPassGen</h1>
+
+                <p>
+                    Vedic Mathematics-Inspired Password Generator
+                </p>
+            </div>
+
+        </header>
+
+
+        <!-- ==================================================
+             MAIN GENERATOR
+             ================================================== -->
+
+        <main class="generator-card">
+
+            <div class="card-heading">
+
+                <span class="generator-badge">
+                    SECURE GENERATOR
+                </span>
+
+                <h2>Create a secure password</h2>
+
+                <p>
+                    Generate cryptographically secure passwords
+                    enhanced with Vedic Mathematics-inspired
+                    high-diffusion transformations.
+                </p>
+
+            </div>
+
+
+            <!-- ==============================================
+                 SECURITY LEVEL
+                 ============================================== -->
+
+            <section class="form-section">
+
+                <label for="security-level">
+                    Security Level
+                </label>
+
+                <div class="select-wrapper">
+
+                    <select
+                        id="security-level"
+                        aria-label="Security level"
+                    >
+                        <option value="Vedic-Enhanced">
+                            Vedic-Enhanced
+                        </option>
+                    </select>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==============================================
+                 PASSWORD LENGTH
+                 ============================================== -->
+
+            <section class="form-section">
+
+                <div class="length-heading">
+
+                    <label for="password-length">
+                        Password Length
+                    </label>
+
+                    <span id="length-value">
+                        16
+                    </span>
+
+                </div>
+
+
+                <input
+                    id="password-length"
+                    class="length-slider"
+                    type="range"
+                    min="12"
+                    max="128"
+                    value="16"
+                    step="1"
+                    aria-label="Password length"
+                >
+
+
+                <div class="slider-limits">
+
+                    <span>12</span>
+
+                    <span>128</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==============================================
+                 GENERATE BUTTON
+                 ============================================== -->
+
+            <button
+                id="generate-button"
+                class="generate-button"
+                type="button"
+            >
+
+                <span id="generate-button-text">
+                    Generate Secure Password
+                </span>
+
+            </button>
+
+
+            <!-- ==============================================
+                 ERROR MESSAGE
+                 ============================================== -->
+
+            <div
+                id="error-message"
+                class="error-message"
+                role="alert"
+                hidden
+            ></div>
+
+
+            <div class="divider"></div>
+
+
+            <!-- ==============================================
+                 GENERATED PASSWORD
+                 ============================================== -->
+
+            <section class="result-section">
+
+                <label for="generated-password">
+                    Generated Password
+                </label>
+
+
+                <div class="password-row">
+
+                    <input
+                        id="generated-password"
+                        class="password-output"
+                        type="text"
+                        readonly
+                        placeholder="Your secure password will appear here"
+                        aria-label="Generated password"
+                    >
+
+
+                    <button
+                        id="copy-button"
+                        class="copy-button"
+                        type="button"
+                        disabled
+                    >
+                        Copy
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==============================================
+                 SECURITY METRICS
+                 ============================================== -->
+
+            <section class="metrics-grid">
+
+                <article class="metric-card">
+
+                    <span class="metric-label">
+                        Level
+                    </span>
+
+                    <strong id="level-result">
+                        —
+                    </strong>
+
+                </article>
+
+
+                <article class="metric-card">
+
+                    <span class="metric-label">
+                        Length
+                    </span>
+
+                    <strong id="length-result">
+                        —
+                    </strong>
+
+                </article>
+
+
+                <article class="metric-card">
+
+                    <span class="metric-label">
+                        Entropy
+                    </span>
+
+                    <strong id="entropy-result">
+                        —
+                    </strong>
+
+                </article>
+
+
+                <article class="metric-card">
+
+                    <span class="metric-label">
+                        Rating
+                    </span>
+
+                    <strong id="rating-result">
+                        —
+                    </strong>
+
+                </article>
+
+            </section>
+
+
+            <!-- ==============================================
+                 GROVER ESTIMATE
+                 ============================================== -->
+
+            <section class="information-panel">
+
+                <div class="information-text">
+
+                    <strong>
+                        Grover Search Estimate
+                    </strong>
+
+                    <span>
+                        Idealized generic quantum
+                        exhaustive-search estimate
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="grover-result"
+                    class="information-value"
+                >
+                    —
+                </div>
+
+            </section>
+
+
+            <!-- ==============================================
+                 RESEARCH ARCHITECTURE
+                 ============================================== -->
+
+            <section class="architecture-panel">
+
+                <button
+                    id="architecture-toggle"
+                    class="architecture-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="architecture-content"
+                >
+
+                    <div class="architecture-title">
+
+                        <strong>
+                            Research Architecture
+                        </strong>
+
+                        <span>
+                            View the complete generation pipeline
+                        </span>
+
+                    </div>
+
+
+                    <span
+                        id="architecture-icon"
+                        class="architecture-icon"
+                        aria-hidden="true"
+                    >
+                        +
+                    </span>
+
+                </button>
+
+
+                <div
+                    id="architecture-content"
+                    class="architecture-content"
+                    hidden
+                >
+
+                    <div class="pipeline">
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                01
+                            </span>
+
+                            <div>
+                                <strong>
+                                    CSPRNG Entropy
+                                </strong>
+
+                                <p>
+                                    Fresh cryptographically secure
+                                    randomness initializes the generator.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                02
+                            </span>
+
+                            <div>
+                                <strong>
+                                    256-bit State
+                                </strong>
+
+                                <p>
+                                    Secure entropy is represented as the
+                                    fixed internal state used by the
+                                    research model.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                03
+                            </span>
+
+                            <div>
+                                <strong>
+                                    8 Vedic Diffusion Rounds
+                                </strong>
+
+                                <p>
+                                    The state passes through repeated
+                                    Vedic Mathematics-inspired
+                                    high-diffusion transformations.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                04
+                            </span>
+
+                            <div>
+                                <strong>
+                                    SHA3-512 Conditioning
+                                </strong>
+
+                                <p>
+                                    The original entropy, additional
+                                    randomness and diffused state are
+                                    cryptographically conditioned.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                05
+                            </span>
+
+                            <div>
+                                <strong>
+                                    SHAKE-256 Expansion
+                                </strong>
+
+                                <p>
+                                    The conditioned seed is expanded into
+                                    the byte stream used for password
+                                    generation.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                06
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Bijective Urdhva Mixing
+                                </strong>
+
+                                <p>
+                                    Position-dependent odd multipliers
+                                    apply an invertible Urdhva-Tiryagbhyam
+                                    byte transformation modulo 256.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step">
+
+                            <span class="step-number">
+                                07
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Unbiased Rejection Sampling
+                                </strong>
+
+                                <p>
+                                    Bytes are mapped to the password
+                                    character set without modulo bias.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="pipeline-arrow">
+                            ↓
+                        </div>
+
+
+                        <div class="pipeline-step final-step">
+
+                            <span class="step-number">
+                                ✓
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Generated Password
+                                </strong>
+
+                                <p>
+                                    Final password output produced from
+                                    the conditioned and transformed
+                                    secure byte stream.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="research-note">
+                        The Vedic component acts as a high-diffusion
+                        mathematical preprocessing and mixing layer,
+                        while genuine unpredictability is supplied by
+                        cryptographically secure entropy and preserved
+                        through standard cryptographic conditioning.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- ==================================================
+             FOOTER
+             ================================================== -->
+
+        <footer class="site-footer">
+
+            Vedic Mathematics-inspired cryptographic research prototype
+
+        </footer>
+
+    </div>
+
+
+    <script src="/script.js"></script>
+
+</body>
+</html>
