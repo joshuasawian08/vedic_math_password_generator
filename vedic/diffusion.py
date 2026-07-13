@@ -17,15 +17,7 @@ def derive_odd_multiplier(
     round_number: int,
     word_number: int,
 ) -> int:
-    """
-    Derive a seed- and round-dependent odd 64-bit multiplier.
 
-    The multiplier is keyed on the seed via SHA3-256, plus the current
-    round and word index, so every word in every round gets a distinct,
-    unpredictable multiplier instead of a fixed constant. Forcing the
-    result to be odd guarantees the Urdhva multiplication step below is
-    a bijection (see ``tests/test_bijection.py``).
-    """
     context = (
         b"VEDIC-MULTIPLIER"
         + round_number.to_bytes(4, "big")
@@ -45,13 +37,6 @@ def diffuse_word(
     seed: bytes,
     round_number: int,
 ) -> int:
-    """
-    Diffuse one 64-bit state word.
-
-    The new word depends on the current word, its neighbour, and the
-    opposite word in the ring, mixed with a seed-and-round-derived
-    multiplier so the transform differs every round.
-    """
     current = words[index]
     neighbour = words[(index + 1) % 4]
     opposite = words[(index + 2) % 4]
@@ -86,12 +71,6 @@ def diffuse_state(
     seed: bytes,
     round_number: int,
 ) -> tuple[int, int, int, int]:
-    """
-    Perform one complete diffusion round.
-
-    All new words are computed from the original state
-    (parallel update).
-    """
 
     if len(words) != 4:
         raise ValueError(
