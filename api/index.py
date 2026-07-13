@@ -43,6 +43,7 @@ app = Flask(
 # ============================================================
 
 @app.route("/", methods=["GET"])
+@app.route("/index.html", methods=["GET"])
 def home():
     return app.send_static_file("index.html")
 
