@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
@@ -13,541 +14,1118 @@
         content="VedicPassGen — a cryptographically secure password generator enhanced with Vedic Mathematics-inspired high-diffusion transformations."
     >
 
+    <meta
+        name="theme-color"
+        content="#080d15"
+    >
+
     <title>VedicPassGen | Secure Password Generator</title>
 
-    <link rel="stylesheet" href="/style.css">
+    <link
+        rel="stylesheet"
+        href="/style.css"
+    >
 </head>
 
 <body>
 
+    <!-- =====================================================
+         ACCESSIBILITY ANNOUNCEMENT
+         ===================================================== -->
+
+    <div
+        id="generation-announcement"
+        class="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+    ></div>
+
+
+    <!-- =====================================================
+         AMBIENT BACKGROUND
+         ===================================================== -->
+
+    <div
+        class="ambient-glow ambient-glow-one"
+        aria-hidden="true"
+    ></div>
+
+    <div
+        class="ambient-glow ambient-glow-two"
+        aria-hidden="true"
+    ></div>
+
+
+    <!-- =====================================================
+         PAGE WRAPPER
+         ===================================================== -->
+
     <div class="page-wrapper">
 
-        <!-- ==================================================
+
+        <!-- =================================================
              HEADER
-             ================================================== -->
+             ================================================= -->
 
         <header class="site-header">
 
-            <div class="brand-icon" aria-hidden="true">
-                ॐ
-            </div>
+            <a
+                href="#generator"
+                class="brand"
+                aria-label="VedicPassGen home"
+            >
 
-            <div class="brand-text">
-                <h1>VedicPassGen</h1>
+                <div
+                    class="brand-icon"
+                    aria-hidden="true"
+                >
+                    ॐ
+                </div>
 
-                <p>
-                    Vedic Mathematics-Inspired Password Generator
-                </p>
-            </div>
+                <div class="brand-text">
+
+                    <h1>VedicPassGen</h1>
+
+                    <p>
+                        Vedic Mathematics-Inspired
+                        Cryptographic Research
+                    </p>
+
+                </div>
+
+            </a>
+
+
+            <nav
+                class="site-navigation"
+                aria-label="Main navigation"
+            >
+
+                <a href="#generator">
+                    Generator
+                </a>
+
+                <a href="#architecture">
+                    Architecture
+                </a>
+
+                <a href="#validation">
+                    Validation
+                </a>
+
+            </nav>
 
         </header>
 
 
-        <!-- ==================================================
-             MAIN GENERATOR
-             ================================================== -->
+        <!-- =================================================
+             MAIN CONTENT
+             ================================================= -->
 
-        <main class="generator-card">
+        <main>
 
-            <div class="card-heading">
 
-                <span class="generator-badge">
-                    SECURE GENERATOR
-                </span>
+            <!-- =============================================
+                 HERO INTRODUCTION
+                 ============================================= -->
 
-                <h2>Create a secure password</h2>
+            <section class="hero-introduction">
+
+                <div class="hero-badge">
+
+                    <span
+                        class="status-dot"
+                        aria-hidden="true"
+                    ></span>
+
+                    VEDIC-ENHANCED CRYPTOGRAPHIC GENERATOR
+
+                </div>
+
+
+                <h2>
+                    Secure passwords through
+                    <span>mathematical diffusion.</span>
+                </h2>
+
 
                 <p>
-                    Generate cryptographically secure passwords
-                    enhanced with Vedic Mathematics-inspired
-                    high-diffusion transformations.
+                    A cryptographically secure password generator
+                    combining secure system entropy, Vedic
+                    Mathematics-inspired high-diffusion transformations,
+                    SHA3-512 conditioning, SHAKE-256 expansion and
+                    unbiased rejection sampling.
                 </p>
 
-            </div>
 
+                <div class="hero-attributes">
 
-            <!-- ==============================================
-                 SECURITY LEVEL
-                 ============================================== -->
+                    <span>CSPRNG Entropy</span>
 
-            <section class="form-section">
+                    <span>256-bit State</span>
 
-                <label for="security-level">
-                    Security Level
-                </label>
+                    <span>8 Diffusion Rounds</span>
 
-                <div class="select-wrapper">
-
-                    <select
-                        id="security-level"
-                        aria-label="Security level"
-                    >
-                        <option value="Vedic-Enhanced">
-                            Vedic-Enhanced
-                        </option>
-                    </select>
+                    <span>SHA3-512</span>
 
                 </div>
 
             </section>
 
 
-            <!-- ==============================================
-                 PASSWORD LENGTH
-                 ============================================== -->
+            <!-- =============================================
+                 GENERATOR SECTION
+                 ============================================= -->
 
-            <section class="form-section">
-
-                <div class="length-heading">
-
-                    <label for="password-length">
-                        Password Length
-                    </label>
-
-                    <span id="length-value">
-                        16
-                    </span>
-
-                </div>
-
-
-                <input
-                    id="password-length"
-                    class="length-slider"
-                    type="range"
-                    min="12"
-                    max="128"
-                    value="16"
-                    step="1"
-                    aria-label="Password length"
-                >
-
-
-                <div class="slider-limits">
-
-                    <span>12</span>
-
-                    <span>128</span>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==============================================
-                 GENERATE BUTTON
-                 ============================================== -->
-
-            <button
-                id="generate-button"
-                class="generate-button"
-                type="button"
+            <section
+                id="generator"
+                class="generator-section"
             >
 
-                <span id="generate-button-text">
-                    Generate Secure Password
-                </span>
+                <div class="section-heading">
 
-            </button>
+                    <div>
 
+                        <span class="section-eyebrow">
+                            SECURE GENERATOR
+                        </span>
 
-            <!-- ==============================================
-                 ERROR MESSAGE
-                 ============================================== -->
+                        <h2>
+                            Generate a secure password
+                        </h2>
 
-            <div
-                id="error-message"
-                class="error-message"
-                role="alert"
-                hidden
-            ></div>
+                    </div>
 
 
-            <div class="divider"></div>
+                    <div class="mode-indicator">
 
+                        <span
+                            class="mode-dot"
+                            aria-hidden="true"
+                        ></span>
 
-            <!-- ==============================================
-                 GENERATED PASSWORD
-                 ============================================== -->
+                        Vedic-Enhanced Mode
 
-            <section class="result-section">
-
-                <label for="generated-password">
-                    Generated Password
-                </label>
-
-
-                <div class="password-row">
-
-                    <input
-                        id="generated-password"
-                        class="password-output"
-                        type="text"
-                        readonly
-                        placeholder="Your secure password will appear here"
-                        aria-label="Generated password"
-                    >
-
-
-                    <button
-                        id="copy-button"
-                        class="copy-button"
-                        type="button"
-                        disabled
-                    >
-                        Copy
-                    </button>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==============================================
-                 SECURITY METRICS
-                 ============================================== -->
-
-            <section class="metrics-grid">
-
-                <article class="metric-card">
-
-                    <span class="metric-label">
-                        Level
-                    </span>
-
-                    <strong id="level-result">
-                        —
-                    </strong>
-
-                </article>
-
-
-                <article class="metric-card">
-
-                    <span class="metric-label">
-                        Length
-                    </span>
-
-                    <strong id="length-result">
-                        —
-                    </strong>
-
-                </article>
-
-
-                <article class="metric-card">
-
-                    <span class="metric-label">
-                        Entropy
-                    </span>
-
-                    <strong id="entropy-result">
-                        —
-                    </strong>
-
-                </article>
-
-
-                <article class="metric-card">
-
-                    <span class="metric-label">
-                        Rating
-                    </span>
-
-                    <strong id="rating-result">
-                        —
-                    </strong>
-
-                </article>
-
-            </section>
-
-
-            <!-- ==============================================
-                 GROVER ESTIMATE
-                 ============================================== -->
-
-            <section class="information-panel">
-
-                <div class="information-text">
-
-                    <strong>
-                        Grover Search Estimate
-                    </strong>
-
-                    <span>
-                        Idealized generic quantum
-                        exhaustive-search estimate
-                    </span>
+                    </div>
 
                 </div>
 
 
-                <div
-                    id="grover-result"
-                    class="information-value"
-                >
-                    —
+                <!-- =========================================
+                     GENERATOR WORKSPACE
+                     ========================================= -->
+
+                <div class="generator-workspace">
+
+
+                    <!-- LEFT: CONTROLS -->
+
+                    <div class="generator-controls">
+
+                        <div class="control-heading">
+
+                            <span class="control-number">
+                                01
+                            </span>
+
+                            <div>
+
+                                <h3>
+                                    Configure generation
+                                </h3>
+
+                                <p>
+                                    Choose the desired password length.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PASSWORD LENGTH CONTROL -->
+
+                        <div class="length-control">
+
+                            <div class="length-heading">
+
+                                <label for="password-length">
+                                    Password Length
+                                </label>
+
+
+                                <div class="length-display">
+
+                                    <strong id="length-value">
+                                        16
+                                    </strong>
+
+                                    <span>
+                                        characters
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <input
+                                id="password-length"
+                                class="length-slider"
+                                type="range"
+                                min="12"
+                                max="128"
+                                value="16"
+                                step="1"
+                                aria-label="Password length"
+                            >
+
+
+                            <div class="slider-limits">
+
+                                <span>
+                                    12
+
+                                    <small>
+                                        Minimum
+                                    </small>
+                                </span>
+
+
+                                <span>
+                                    128
+
+                                    <small>
+                                        Maximum
+                                    </small>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- GENERATE BUTTON -->
+
+                        <button
+                            id="generate-button"
+                            class="generate-button"
+                            type="button"
+                        >
+
+                            <span
+                                class="button-icon"
+                                aria-hidden="true"
+                            >
+                                ✦
+                            </span>
+
+                            <span id="generate-button-text">
+                                Generate Secure Password
+                            </span>
+
+                            <span
+                                class="button-arrow"
+                                aria-hidden="true"
+                            >
+                                →
+                            </span>
+
+                        </button>
+
+
+                        <!-- KEYBOARD SHORTCUT -->
+
+                        <p class="keyboard-hint">
+
+                            <span>Ctrl</span>
+
+                            +
+
+                            <span>Enter</span>
+
+                            to generate
+
+                        </p>
+
+
+                        <!-- ERROR MESSAGE -->
+
+                        <div
+                            id="error-message"
+                            class="error-message"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                    </div>
+
+
+                    <!-- RIGHT: GENERATED OUTPUT -->
+
+                    <div class="generator-result">
+
+                        <div class="control-heading">
+
+                            <span class="control-number">
+                                02
+                            </span>
+
+                            <div>
+
+                                <h3>
+                                    Generated output
+                                </h3>
+
+                                <p>
+                                    Cryptographically generated password.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PASSWORD DISPLAY -->
+
+                        <div class="password-display-card">
+
+                            <div class="password-display-header">
+
+                                <span>
+                                    GENERATED PASSWORD
+                                </span>
+
+
+                                <div class="secure-status">
+
+                                    <span
+                                        class="secure-status-dot"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                    Secure Output
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="password-row">
+
+                                <input
+                                    id="generated-password"
+                                    class="password-output"
+                                    type="text"
+                                    readonly
+                                    placeholder="Your secure password will appear here"
+                                    aria-label="Generated password"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                >
+
+
+                                <button
+                                    id="copy-button"
+                                    class="copy-button"
+                                    type="button"
+                                    disabled
+                                    aria-label="Copy generated password"
+                                >
+
+                                    <span
+                                        class="copy-icon"
+                                        aria-hidden="true"
+                                    >
+                                        ⧉
+                                    </span>
+
+                                    <span>
+                                        Copy
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- QUICK METRICS -->
+
+                        <div class="quick-metrics">
+
+
+                            <article class="quick-metric">
+
+                                <span>
+                                    Mode
+                                </span>
+
+                                <strong id="level-result">
+                                    —
+                                </strong>
+
+                            </article>
+
+
+                            <article class="quick-metric">
+
+                                <span>
+                                    Length
+                                </span>
+
+                                <strong id="length-result">
+                                    —
+                                </strong>
+
+                            </article>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
-            </section>
+
+                <!-- =========================================
+                     SECURITY ANALYSIS
+                     ========================================= -->
+
+                <div class="security-analysis">
+
+                    <div class="analysis-header">
+
+                        <div>
+
+                            <span class="section-eyebrow">
+                                LIVE ANALYSIS
+                            </span>
+
+                            <h3>
+                                Security Analysis
+                            </h3>
+
+                        </div>
 
 
-            <!-- ==============================================
-                 RESEARCH ARCHITECTURE
-                 ============================================== -->
-
-            <section class="architecture-panel">
-
-                <button
-                    id="architecture-toggle"
-                    class="architecture-toggle"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="architecture-content"
-                >
-
-                    <div class="architecture-title">
-
-                        <strong>
-                            Research Architecture
-                        </strong>
-
-                        <span>
-                            View the complete generation pipeline
+                        <span class="analysis-note">
+                            Calculated after generation
                         </span>
 
                     </div>
 
 
-                    <span
-                        id="architecture-icon"
-                        class="architecture-icon"
-                        aria-hidden="true"
-                    >
-                        +
-                    </span>
-
-                </button>
+                    <div class="analysis-grid">
 
 
-                <div
-                    id="architecture-content"
-                    class="architecture-content"
-                    hidden
-                >
+                        <!-- ENTROPY -->
 
-                    <div class="pipeline">
+                        <article class="analysis-card">
 
-                        <div class="pipeline-step">
+                            <div class="analysis-card-top">
 
-                            <span class="step-number">
-                                01
-                            </span>
+                                <span
+                                    class="analysis-icon"
+                                    aria-hidden="true"
+                                >
+                                    H
+                                </span>
 
-                            <div>
-                                <strong>
-                                    CSPRNG Entropy
-                                </strong>
+                                <span class="analysis-label">
+                                    Theoretical Entropy
+                                </span>
 
-                                <p>
-                                    Fresh cryptographically secure
-                                    randomness initializes the generator.
-                                </p>
                             </div>
 
-                        </div>
+
+                            <strong
+                                id="entropy-result"
+                                class="analysis-value"
+                            >
+                                —
+                            </strong>
 
 
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
+                            <p>
+                                Maximum theoretical entropy based on
+                                password length and character-set size.
+                            </p>
+
+                        </article>
 
 
-                        <div class="pipeline-step">
+                        <!-- RATING -->
 
-                            <span class="step-number">
-                                02
-                            </span>
+                        <article class="analysis-card">
 
-                            <div>
-                                <strong>
-                                    256-bit State
-                                </strong>
+                            <div class="analysis-card-top">
 
-                                <p>
-                                    Secure entropy is represented as the
-                                    fixed internal state used by the
-                                    research model.
-                                </p>
+                                <span
+                                    class="analysis-icon"
+                                    aria-hidden="true"
+                                >
+                                    ✓
+                                </span>
+
+                                <span class="analysis-label">
+                                    Strength Rating
+                                </span>
+
                             </div>
 
-                        </div>
+
+                            <strong
+                                id="rating-result"
+                                class="analysis-value"
+                            >
+                                —
+                            </strong>
 
 
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
+                            <p>
+                                Classification derived from the calculated
+                                theoretical entropy of the password.
+                            </p>
+
+                        </article>
 
 
-                        <div class="pipeline-step">
+                        <!-- GROVER -->
 
-                            <span class="step-number">
-                                03
-                            </span>
+                        <article class="analysis-card">
 
-                            <div>
-                                <strong>
-                                    8 Vedic Diffusion Rounds
-                                </strong>
+                            <div class="analysis-card-top">
 
-                                <p>
-                                    The state passes through repeated
-                                    Vedic Mathematics-inspired
-                                    high-diffusion transformations.
-                                </p>
+                                <span
+                                    class="analysis-icon"
+                                    aria-hidden="true"
+                                >
+                                    Q
+                                </span>
+
+                                <span class="analysis-label">
+                                    Grover Search Estimate
+                                </span>
+
                             </div>
 
-                        </div>
+
+                            <strong
+                                id="grover-result"
+                                class="analysis-value"
+                            >
+                                —
+                            </strong>
 
 
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
+                            <p>
+                                Idealized generic quantum exhaustive-search
+                                complexity estimate.
+                            </p>
+
+                        </article>
+
+                    </div>
 
 
-                        <div class="pipeline-step">
+                    <!-- ENTROPY SCALE -->
 
-                            <span class="step-number">
-                                04
-                            </span>
+                    <div class="entropy-scale-panel">
 
-                            <div>
-                                <strong>
-                                    SHA3-512 Conditioning
-                                </strong>
-
-                                <p>
-                                    The original entropy, additional
-                                    randomness and diffused state are
-                                    cryptographically conditioned.
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
-
-
-                        <div class="pipeline-step">
-
-                            <span class="step-number">
-                                05
-                            </span>
+                        <div class="entropy-scale-heading">
 
                             <div>
+
                                 <strong>
-                                    SHAKE-256 Expansion
+                                    Password Strength Scale
                                 </strong>
 
-                                <p>
-                                    The conditioned seed is expanded into
-                                    the byte stream used for password
-                                    generation.
-                                </p>
+                                <span>
+                                    Visual representation of theoretical
+                                    entropy classification
+                                </span>
+
                             </div>
 
-                        </div>
 
-
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
-
-
-                        <div class="pipeline-step">
-
-                            <span class="step-number">
-                                06
+                            <span
+                                id="strength-scale-label"
+                                class="strength-scale-label"
+                            >
+                                Awaiting generation
                             </span>
 
-                            <div>
-                                <strong>
-                                    Bijective Urdhva Mixing
-                                </strong>
+                        </div>
 
-                                <p>
-                                    Position-dependent odd multipliers
-                                    apply an invertible Urdhva-Tiryagbhyam
-                                    byte transformation modulo 256.
-                                </p>
-                            </div>
+
+                        <div class="entropy-track">
+
+                            <div
+                                id="entropy-progress"
+                                class="entropy-progress"
+                            ></div>
+
+                            <span
+                                id="entropy-marker"
+                                class="entropy-marker"
+                            ></span>
 
                         </div>
 
 
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
+                        <div class="entropy-labels">
 
+                            <span>Weak</span>
 
-                        <div class="pipeline-step">
+                            <span>Moderate</span>
 
-                            <span class="step-number">
-                                07
-                            </span>
+                            <span>Strong</span>
 
-                            <div>
-                                <strong>
-                                    Unbiased Rejection Sampling
-                                </strong>
-
-                                <p>
-                                    Bytes are mapped to the password
-                                    character set without modulo bias.
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="pipeline-arrow">
-                            ↓
-                        </div>
-
-
-                        <div class="pipeline-step final-step">
-
-                            <span class="step-number">
-                                ✓
-                            </span>
-
-                            <div>
-                                <strong>
-                                    Generated Password
-                                </strong>
-
-                                <p>
-                                    Final password output produced from
-                                    the conditioned and transformed
-                                    secure byte stream.
-                                </p>
-                            </div>
+                            <span>Very Strong</span>
 
                         </div>
 
                     </div>
 
+                </div>
 
-                    <p class="research-note">
-                        The Vedic component acts as a high-diffusion
-                        mathematical preprocessing and mixing layer,
-                        while genuine unpredictability is supplied by
-                        cryptographically secure entropy and preserved
-                        through standard cryptographic conditioning.
+            </section>
+
+
+            <!-- =============================================
+                 RESEARCH ARCHITECTURE
+                 ============================================= -->
+
+            <section
+                id="architecture"
+                class="research-section architecture-section"
+            >
+
+                <div class="research-section-heading">
+
+                    <div>
+
+                        <span class="section-eyebrow">
+                            RESEARCH ARCHITECTURE
+                        </span>
+
+                        <h2>
+                            From secure entropy to final password
+                        </h2>
+
+                        <p>
+                            The complete generation pipeline combines
+                            cryptographically secure entropy with
+                            Vedic-inspired mathematical diffusion and
+                            standard cryptographic primitives.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="architecture-pipeline">
+
+
+                    <!-- STEP 01 -->
+
+                    <article class="architecture-step">
+
+                        <div class="architecture-step-number">
+                            01
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                ENTROPY
+                            </span>
+
+                            <h3>
+                                CSPRNG Entropy
+                            </h3>
+
+                            <p>
+                                Fresh cryptographically secure randomness
+                                initializes the generation process.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 02 -->
+
+                    <article class="architecture-step">
+
+                        <div class="architecture-step-number">
+                            02
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                STATE
+                            </span>
+
+                            <h3>
+                                256-bit State
+                            </h3>
+
+                            <p>
+                                Secure entropy is represented as the fixed
+                                internal state used by the research model.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 03 -->
+
+                    <article class="architecture-step highlighted-step">
+
+                        <div class="architecture-step-number">
+                            03
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                VEDIC DIFFUSION
+                            </span>
+
+                            <h3>
+                                8 Diffusion Rounds
+                            </h3>
+
+                            <p>
+                                Repeated Vedic Mathematics-inspired
+                                transformations diffuse the internal state.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 04 -->
+
+                    <article class="architecture-step">
+
+                        <div class="architecture-step-number">
+                            04
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                CONDITIONING
+                            </span>
+
+                            <h3>
+                                SHA3-512
+                            </h3>
+
+                            <p>
+                                Original entropy, additional randomness and
+                                diffused state are cryptographically
+                                conditioned.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 05 -->
+
+                    <article class="architecture-step">
+
+                        <div class="architecture-step-number">
+                            05
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                EXPANSION
+                            </span>
+
+                            <h3>
+                                SHAKE-256
+                            </h3>
+
+                            <p>
+                                The conditioned seed expands into the secure
+                                byte stream used for password generation.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 06 -->
+
+                    <article class="architecture-step highlighted-step">
+
+                        <div class="architecture-step-number">
+                            06
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                URDHVA MIXING
+                            </span>
+
+                            <h3>
+                                Bijective Mixing
+                            </h3>
+
+                            <p>
+                                Position-dependent odd multipliers apply an
+                                invertible Urdhva-Tiryagbhyam byte
+                                transformation modulo 256.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <div
+                        class="pipeline-connector"
+                        aria-hidden="true"
+                    >
+                        →
+                    </div>
+
+
+                    <!-- STEP 07 -->
+
+                    <article class="architecture-step">
+
+                        <div class="architecture-step-number">
+                            07
+                        </div>
+
+                        <div class="architecture-step-content">
+
+                            <span class="architecture-tag">
+                                EXTRACTION
+                            </span>
+
+                            <h3>
+                                Rejection Sampling
+                            </h3>
+
+                            <p>
+                                Bytes are mapped to the final character set
+                                without introducing modulo bias.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <div class="architecture-note">
+
+                    <span
+                        class="note-symbol"
+                        aria-hidden="true"
+                    >
+                        ॐ
+                    </span>
+
+                    <p>
+
+                        <strong>
+                            Research principle:
+                        </strong>
+
+                        The Vedic component functions as a mathematical
+                        diffusion and mixing layer. Genuine unpredictability
+                        originates from cryptographically secure entropy and
+                        is preserved through standard cryptographic
+                        conditioning.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- =============================================
+                 RESEARCH VALIDATION
+                 ============================================= -->
+
+            <section
+                id="validation"
+                class="research-section validation-section"
+            >
+
+                <div class="research-section-heading centered-heading">
+
+                    <span class="section-eyebrow">
+                        RESEARCH VALIDATION
+                    </span>
+
+                    <h2>
+                        Measured characteristics of the generator
+                    </h2>
+
+                    <p>
+                        Statistical and implementation-level properties
+                        evaluated by the project's research analysis and
+                        automated test suite.
+                    </p>
+
+                </div>
+
+
+                <div class="validation-grid">
+
+
+                    <!-- CHARACTER COVERAGE -->
+
+                    <article class="validation-card">
+
+                        <div class="validation-icon">
+                            84
+                        </div>
+
+                        <strong class="validation-value">
+                            84 / 84
+                        </strong>
+
+                        <h3>
+                            Characters Observed
+                        </h3>
+
+                        <p>
+                            Every character in the configured generator
+                            character set was observed during Shannon
+                            entropy analysis.
+                        </p>
+
+                    </article>
+
+
+                    <!-- ENTROPY EFFICIENCY -->
+
+                    <article class="validation-card featured-validation">
+
+                        <div class="validation-icon">
+                            H
+                        </div>
+
+                        <strong class="validation-value">
+                            100%
+                        </strong>
+
+                        <h3>
+                            Entropy Efficiency
+                        </h3>
+
+                        <p>
+                            Measured per-character Shannon entropy reached
+                            the theoretical maximum in the recorded
+                            analysis run.
+                        </p>
+
+                    </article>
+
+
+                    <!-- BIJECTION -->
+
+                    <article class="validation-card">
+
+                        <div class="validation-icon">
+                            ✓
+                        </div>
+
+                        <strong class="validation-value">
+                            Validated
+                        </strong>
+
+                        <h3>
+                            Bijective Mixing
+                        </h3>
+
+                        <p>
+                            The odd-multiplier Urdhva byte transformation
+                            is tested for bijection across the complete
+                            8-bit input domain.
+                        </p>
+
+                    </article>
+
+                </div>
+
+
+                <div class="validation-disclaimer">
+
+                    <strong>
+                        Research note
+                    </strong>
+
+                    <p>
+                        Statistical uniformity, entropy measurements and
+                        implementation tests do not by themselves constitute
+                        a formal cryptographic security proof. The generator
+                        relies on cryptographically secure system entropy and
+                        established cryptographic hash functions for its
+                        underlying unpredictability.
                     </p>
 
                 </div>
@@ -557,20 +1135,53 @@
         </main>
 
 
-        <!-- ==================================================
+        <!-- =================================================
              FOOTER
-             ================================================== -->
+             ================================================= -->
 
         <footer class="site-footer">
 
-            Vedic Mathematics-inspired cryptographic research prototype
+            <div class="footer-brand">
+
+                <div
+                    class="footer-icon"
+                    aria-hidden="true"
+                >
+                    ॐ
+                </div>
+
+                <div>
+
+                    <strong>
+                        VedicPassGen
+                    </strong>
+
+                    <span>
+                        Vedic Mathematics-inspired cryptographic
+                        research prototype
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <p>
+                CSPRNG · Vedic Diffusion · SHA3-512 · SHAKE-256 ·
+                Rejection Sampling
+            </p>
 
         </footer>
 
     </div>
 
 
+    <!-- =====================================================
+         JAVASCRIPT
+         ===================================================== -->
+
     <script src="/script.js"></script>
 
 </body>
+
 </html>

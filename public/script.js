@@ -6,250 +6,528 @@
    ============================================================ */
 
 
-const lengthSlider =
-    document.getElementById("password-length");
-
-const lengthValue =
-    document.getElementById("length-value");
-
-const securityLevel =
-    document.getElementById("security-level");
-
-const generateButton =
-    document.getElementById("generate-button");
-
-const generateButtonText =
-    document.getElementById("generate-button-text");
-
-const generatedPassword =
-    document.getElementById("generated-password");
-
-const copyButton =
-    document.getElementById("copy-button");
-
-const levelResult =
-    document.getElementById("level-result");
-
-const lengthResult =
-    document.getElementById("length-result");
-
-const entropyResult =
-    document.getElementById("entropy-result");
-
-const ratingResult =
-    document.getElementById("rating-result");
-
-const groverResult =
-    document.getElementById("grover-result");
-
-const errorMessage =
-    document.getElementById("error-message");
-
-const architectureToggle =
-    document.getElementById("architecture-toggle");
-
-const architectureContent =
-    document.getElementById("architecture-content");
-
-const architectureIcon =
-    document.getElementById("architecture-icon");
-
-
 /* ============================================================
    CONFIGURATION
    ============================================================ */
 
+const CONFIG = Object.freeze({
 
-const MIN_LENGTH = 12;
-const MAX_LENGTH = 128;
-const DEFAULT_LENGTH = 16;
+    API_GENERATE: "/api/generate",
+
+    API_HEALTH: "/api/health",
+
+    MIN_LENGTH: 12,
+
+    MAX_LENGTH: 128,
+
+    DEFAULT_LENGTH: 16,
+
+    ENTROPY_SCALE_MAX: 256,
+
+    REQUEST_TIMEOUT: 15000,
+
+    COPY_RESET_DELAY: 1800
+
+});
 
 
 /* ============================================================
-   SLIDER
+   DOM REFERENCES
+   IMPORTANT: ALL IDS MATCH index.html
    ============================================================ */
 
+const DOM = {
 
-function updateSlider() {
+    /* Password length */
 
-    const value = Number(lengthSlider.value);
-    const min = Number(lengthSlider.min);
-    const max = Number(lengthSlider.max);
+    lengthSlider:
+        document.getElementById("password-length"),
+
+    lengthValue:
+        document.getElementById("length-value"),
+
+
+    /* Generate button */
+
+    generateButton:
+        document.getElementById("generate-button"),
+
+    generateButtonText:
+        document.getElementById("generate-button-text"),
+
+
+    /* Password output */
+
+    passwordOutput:
+        document.getElementById("generated-password"),
+
+    copyButton:
+        document.getElementById("copy-button"),
+
+
+    /* Quick metrics */
+
+    metricLevel:
+        document.getElementById("level-result"),
+
+    metricLength:
+        document.getElementById("length-result"),
+
+
+    /* Security analysis */
+
+    metricEntropy:
+        document.getElementById("entropy-result"),
+
+    metricRating:
+        document.getElementById("rating-result"),
+
+    groverEstimate:
+        document.getElementById("grover-result"),
+
+
+    /* Entropy visualization */
+
+    entropyProgress:
+        document.getElementById("entropy-progress"),
+
+    entropyMarker:
+        document.getElementById("entropy-marker"),
+
+    strengthScaleLabel:
+        document.getElementById("strength-scale-label"),
+
+
+    /* Error message */
+
+    errorMessage:
+        document.getElementById("error-message"),
+
+
+    /* Accessibility */
+
+    announcement:
+        document.getElementById("generation-announcement")
+
+};
+
+
+/* ============================================================
+   APPLICATION STATE
+   ============================================================ */
+
+const state = {
+
+    isGenerating: false,
+
+    currentPassword: "",
+
+    lastResult: null,
+
+    apiAvailable: true
+
+};
+
+
+/* ============================================================
+   APPLICATION INITIALIZATION
+   ============================================================ */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeApplication
+);
+
+
+function initializeApplication() {
+
+    const validDOM = validateRequiredElements();
+
+    if (!validDOM) {
+
+        console.error(
+            "[VedicPassGen] Application initialization failed."
+        );
+
+        return;
+    }
+
+
+    initializeLengthSlider();
+
+    initializeGenerateButton();
+
+    initializeCopyButton();
+
+    initializeKeyboardShortcuts();
+
+    resetInterface();
+
+    checkApiHealth();
+
+}
+
+
+/* ============================================================
+   VALIDATE REQUIRED DOM ELEMENTS
+   ============================================================ */
+
+function validateRequiredElements() {
+
+    const requiredElements = [
+
+        "lengthSlider",
+
+        "lengthValue",
+
+        "generateButton",
+
+        "passwordOutput",
+
+        "copyButton"
+
+    ];
+
+
+    const missingElements = requiredElements.filter(
+
+        key => !DOM[key]
+
+    );
+
+
+    if (missingElements.length > 0) {
+
+        console.error(
+
+            "[VedicPassGen] Missing required DOM elements:",
+
+            missingElements
+
+        );
+
+        return false;
+
+    }
+
+
+    return true;
+
+}
+
+
+/* ============================================================
+   LENGTH SLIDER INITIALIZATION
+   ============================================================ */
+
+function initializeLengthSlider() {
+
+    DOM.lengthSlider.min =
+        String(CONFIG.MIN_LENGTH);
+
+    DOM.lengthSlider.max =
+        String(CONFIG.MAX_LENGTH);
+
+
+    const currentValue =
+        Number(DOM.lengthSlider.value);
+
+
+    if (
+        !Number.isInteger(currentValue) ||
+        currentValue < CONFIG.MIN_LENGTH ||
+        currentValue > CONFIG.MAX_LENGTH
+    ) {
+
+        DOM.lengthSlider.value =
+            String(CONFIG.DEFAULT_LENGTH);
+
+    }
+
+
+    updateLengthDisplay();
+
+
+    DOM.lengthSlider.addEventListener(
+
+        "input",
+
+        updateLengthDisplay
+
+    );
+
+}
+
+
+/* ============================================================
+   UPDATE LENGTH DISPLAY
+   ============================================================ */
+
+function updateLengthDisplay() {
+
+    const value =
+        Number(DOM.lengthSlider.value);
+
+
+    DOM.lengthValue.textContent =
+        String(value);
+
+
+    updateSliderBackground(value);
+
+}
+
+
+/* ============================================================
+   SLIDER PROGRESS VISUALIZATION
+   ============================================================ */
+
+function updateSliderBackground(value) {
+
+    const min =
+        Number(DOM.lengthSlider.min);
+
+
+    const max =
+        Number(DOM.lengthSlider.max);
+
 
     const percentage =
+
         ((value - min) / (max - min)) * 100;
 
 
-    lengthValue.textContent = value;
+    DOM.lengthSlider.style.background = `
 
-
-    lengthSlider.style.background = `
         linear-gradient(
+
             to right,
-            var(--gold) 0%,
-            var(--gold) ${percentage}%,
-            #586273 ${percentage}%,
-            #586273 100%
+
+            #e2ad3f 0%,
+
+            #f4cf70 ${percentage}%,
+
+            #526078 ${percentage}%,
+
+            #526078 100%
+
         )
+
     `;
 
 }
 
 
 /* ============================================================
-   ERRORS
+   GENERATE BUTTON
    ============================================================ */
 
+function initializeGenerateButton() {
 
-function showError(message) {
+    DOM.generateButton.addEventListener(
 
-    errorMessage.textContent = message;
-    errorMessage.hidden = false;
+        "click",
 
-}
+        generateSecurePassword
 
-
-function hideError() {
-
-    errorMessage.textContent = "";
-    errorMessage.hidden = true;
+    );
 
 }
 
 
 /* ============================================================
-   LOADING STATE
+   GENERATE SECURE PASSWORD
    ============================================================ */
 
+async function generateSecurePassword() {
 
-function setLoading(isLoading) {
-
-    generateButton.disabled = isLoading;
-
-
-    generateButtonText.textContent = isLoading
-        ? "Generating Secure Password..."
-        : "Generate Secure Password";
-
-}
-
-
-/* ============================================================
-   RESET RESULTS
-   ============================================================ */
-
-
-function resetResults() {
-
-    generatedPassword.value = "";
-
-    levelResult.textContent = "—";
-    lengthResult.textContent = "—";
-    entropyResult.textContent = "—";
-    ratingResult.textContent = "—";
-    groverResult.textContent = "—";
-
-    ratingResult.style.color = "";
-
-    copyButton.disabled = true;
-
-}
-
-
-/* ============================================================
-   RATING STYLE
-   ============================================================ */
-
-
-function updateRatingStyle(rating) {
-
-    ratingResult.style.color = "";
-
-
-    switch (rating) {
-
-        case "Very Strong":
-
-            ratingResult.style.color =
-                "var(--success)";
-
-            break;
-
-
-        case "Strong":
-
-            ratingResult.style.color =
-                "var(--success)";
-
-            break;
-
-
-        case "Moderate":
-
-            ratingResult.style.color =
-                "var(--gold-light)";
-
-            break;
-
-
-        case "Weak":
-
-            ratingResult.style.color =
-                "var(--danger)";
-
-            break;
-
-    }
-
-}
-
-
-/* ============================================================
-   GENERATE PASSWORD
-   ============================================================ */
-
-
-async function generatePassword() {
-
-    hideError();
-
-
-    const length = Number(lengthSlider.value);
-
-
-    if (
-        !Number.isInteger(length) ||
-        length < MIN_LENGTH ||
-        length > MAX_LENGTH
-    ) {
-
-        showError(
-            `Password length must be between ${MIN_LENGTH} and ${MAX_LENGTH}.`
-        );
+    if (state.isGenerating) {
 
         return;
 
     }
 
 
-    setLoading(true);
+    const length =
+        getValidatedPasswordLength();
+
+
+    if (length === null) {
+
+        return;
+
+    }
+
+
+    clearError();
+
+
+    setGeneratingState(true);
+
+
+    try {
+
+        const result =
+            await requestGeneratedPassword(length);
+
+
+        validateApiResponse(result);
+
+
+        state.currentPassword =
+            result.password;
+
+
+        state.lastResult =
+            result;
+
+
+        updatePasswordDisplay(result);
+
+
+        updateSecurityMetrics(result);
+
+
+        updateEntropyVisualization(result);
+
+
+        announceSuccessfulGeneration();
+
+
+    } catch (error) {
+
+        console.error(
+
+            "[VedicPassGen] Password generation failed:",
+
+            error
+
+        );
+
+
+        handleGenerationError(error);
+
+
+    } finally {
+
+        setGeneratingState(false);
+
+    }
+
+}
+
+
+/* ============================================================
+   VALIDATE PASSWORD LENGTH
+   ============================================================ */
+
+function getValidatedPasswordLength() {
+
+    if (!DOM.lengthSlider) {
+
+        showError(
+
+            "Password length control is unavailable."
+
+        );
+
+        return null;
+
+    }
+
+
+    const length =
+        Number(DOM.lengthSlider.value);
+
+
+    if (!Number.isInteger(length)) {
+
+        showError(
+
+            "Password length must be a valid integer."
+
+        );
+
+        return null;
+
+    }
+
+
+    if (
+        length < CONFIG.MIN_LENGTH ||
+        length > CONFIG.MAX_LENGTH
+    ) {
+
+        showError(
+
+            `Password length must be between ` +
+            `${CONFIG.MIN_LENGTH} and ` +
+            `${CONFIG.MAX_LENGTH}.`
+
+        );
+
+        return null;
+
+    }
+
+
+    return length;
+
+}
+
+
+/* ============================================================
+   API REQUEST
+   ============================================================ */
+
+async function requestGeneratedPassword(length) {
+
+    const controller =
+        new AbortController();
+
+
+    const timeoutId = setTimeout(
+
+        () => controller.abort(),
+
+        CONFIG.REQUEST_TIMEOUT
+
+    );
 
 
     try {
 
         const response = await fetch(
-            "/api/generate",
+
+            CONFIG.API_GENERATE,
+
             {
+
                 method: "POST",
 
+
                 headers: {
-                    "Content-Type": "application/json"
+
+                    "Content-Type":
+                        "application/json",
+
+                    "Accept":
+                        "application/json"
+
                 },
 
+
                 body: JSON.stringify({
+
                     length: length
-                })
+
+                }),
+
+
+                signal: controller.signal
+
             }
+
         );
 
 
@@ -263,7 +541,9 @@ async function generatePassword() {
         } catch {
 
             throw new Error(
+
                 "The server returned an invalid response."
+
             );
 
         }
@@ -272,115 +552,379 @@ async function generatePassword() {
         if (!response.ok) {
 
             throw new Error(
+
                 data.error ||
-                `Request failed with status ${response.status}.`
+
+                `Server request failed with status ` +
+                `${response.status}.`
+
             );
 
         }
 
 
-        if (
-            typeof data.password !== "string" ||
-            data.password.length === 0
-        ) {
-
-            throw new Error(
-                "The server did not return a valid password."
-            );
-
-        }
-
-
-        /* -----------------------------------------------
-           PASSWORD
-           ----------------------------------------------- */
-
-
-        generatedPassword.value =
-            data.password;
-
-        copyButton.disabled = false;
-
-
-        /* -----------------------------------------------
-           METRICS
-           ----------------------------------------------- */
-
-
-        levelResult.textContent =
-            data.level || securityLevel.value;
-
-
-        lengthResult.textContent =
-            data.length ?? data.password.length;
-
-
-        if (
-            Number.isFinite(
-                Number(data.entropy_bits)
-            )
-        ) {
-
-            entropyResult.textContent =
-                `${Number(data.entropy_bits).toFixed(2)} bits`;
-
-        } else {
-
-            entropyResult.textContent = "—";
-
-        }
-
-
-        ratingResult.textContent =
-            data.rating || "—";
-
-
-        updateRatingStyle(data.rating);
-
-
-        /* -----------------------------------------------
-           GROVER SEARCH ESTIMATE
-           ----------------------------------------------- */
-
-
-        if (
-            Number.isFinite(
-                Number(data.grover_estimate_bits)
-            )
-        ) {
-
-            groverResult.textContent =
-                `${Number(
-                    data.grover_estimate_bits
-                ).toFixed(2)} bits`;
-
-        } else {
-
-            groverResult.textContent = "—";
-
-        }
+        return data;
 
 
     } catch (error) {
 
-        console.error(
-            "[VedicPassGen Frontend Error]",
-            error
-        );
+
+        if (error.name === "AbortError") {
+
+            throw new Error(
+
+                "The generation request timed out. " +
+                "Please try again."
+
+            );
+
+        }
 
 
-        showError(
-            error instanceof Error
-                ? error.message
-                : "An unexpected error occurred."
-        );
+        if (
+            error instanceof TypeError &&
+            error.message.includes("fetch")
+        ) {
+
+            throw new Error(
+
+                "Unable to connect to the VedicPassGen API. " +
+                "Make sure the Flask server is running."
+
+            );
+
+        }
+
+
+        throw error;
 
 
     } finally {
 
-        setLoading(false);
+        clearTimeout(timeoutId);
 
     }
+
+}
+
+
+/* ============================================================
+   VALIDATE API RESPONSE
+   ============================================================ */
+
+function validateApiResponse(result) {
+
+    if (
+        !result ||
+        typeof result !== "object"
+    ) {
+
+        throw new Error(
+
+            "The server returned an invalid result."
+
+        );
+
+    }
+
+
+    if (
+        typeof result.password !== "string" ||
+        result.password.length === 0
+    ) {
+
+        throw new Error(
+
+            "The server did not return a valid password."
+
+        );
+
+    }
+
+
+    if (
+        typeof result.entropy_bits !== "number" ||
+        !Number.isFinite(result.entropy_bits)
+    ) {
+
+        throw new Error(
+
+            "The server returned invalid entropy information."
+
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   UPDATE PASSWORD DISPLAY
+   ============================================================ */
+
+function updatePasswordDisplay(result) {
+
+    DOM.passwordOutput.value =
+        result.password;
+
+
+    DOM.passwordOutput.classList.remove(
+
+        "password-generated"
+
+    );
+
+
+    void DOM.passwordOutput.offsetWidth;
+
+
+    DOM.passwordOutput.classList.add(
+
+        "password-generated"
+
+    );
+
+
+    DOM.copyButton.disabled = false;
+
+}
+
+
+/* ============================================================
+   UPDATE SECURITY METRICS
+   ============================================================ */
+
+function updateSecurityMetrics(result) {
+
+    updateText(
+
+        DOM.metricLevel,
+
+        result.level || "Vedic-Enhanced"
+
+    );
+
+
+    updateText(
+
+        DOM.metricLength,
+
+        String(
+
+            result.length ??
+            result.password.length
+
+        )
+
+    );
+
+
+    updateText(
+
+        DOM.metricEntropy,
+
+        `${formatNumber(
+            result.entropy_bits,
+            2
+        )} bits`
+
+    );
+
+
+    updateText(
+
+        DOM.metricRating,
+
+        result.rating || "—"
+
+    );
+
+
+    updateText(
+
+        DOM.groverEstimate,
+
+        formatGroverEstimate(
+
+            result.grover_estimate_bits
+
+        )
+
+    );
+
+
+    applyRatingStyle(
+
+        DOM.metricRating,
+
+        result.rating
+
+    );
+
+}
+
+
+/* ============================================================
+   FORMAT GROVER ESTIMATE
+   ============================================================ */
+
+function formatGroverEstimate(bits) {
+
+    if (
+        typeof bits !== "number" ||
+        !Number.isFinite(bits)
+    ) {
+
+        return "—";
+
+    }
+
+
+    return (
+
+        `≈ 2^${formatNumber(bits, 2)} operations`
+
+    );
+
+}
+
+
+/* ============================================================
+   ENTROPY VISUALIZATION
+   ============================================================ */
+
+function updateEntropyVisualization(result) {
+
+    const entropy =
+        Number(result.entropy_bits);
+
+
+    if (!Number.isFinite(entropy)) {
+
+        return;
+
+    }
+
+
+    const percentage = Math.min(
+
+        Math.max(
+
+            (
+                entropy /
+                CONFIG.ENTROPY_SCALE_MAX
+            ) * 100,
+
+            0
+
+        ),
+
+        100
+
+    );
+
+
+    if (DOM.entropyProgress) {
+
+        DOM.entropyProgress.style.width =
+            `${percentage}%`;
+
+    }
+
+
+    if (DOM.entropyMarker) {
+
+        DOM.entropyMarker.style.left =
+            `${percentage}%`;
+
+
+        DOM.entropyMarker.style.opacity =
+            "1";
+
+    }
+
+
+    if (DOM.strengthScaleLabel) {
+
+        DOM.strengthScaleLabel.textContent =
+            result.rating || "Unknown";
+
+
+        DOM.strengthScaleLabel.dataset.rating =
+            normalizeRating(result.rating);
+
+    }
+
+}
+
+
+/* ============================================================
+   RATING STYLING
+   ============================================================ */
+
+function applyRatingStyle(element, rating) {
+
+    if (!element) {
+
+        return;
+
+    }
+
+
+    element.removeAttribute(
+
+        "data-rating"
+
+    );
+
+
+    const normalizedRating =
+        normalizeRating(rating);
+
+
+    if (normalizedRating) {
+
+        element.dataset.rating =
+            normalizedRating;
+
+    }
+
+}
+
+
+function normalizeRating(rating) {
+
+    if (typeof rating !== "string") {
+
+        return "";
+
+    }
+
+
+    return rating
+
+        .trim()
+
+        .toLowerCase()
+
+        .replace(/\s+/g, "-");
+
+}
+
+
+/* ============================================================
+   COPY BUTTON
+   ============================================================ */
+
+function initializeCopyButton() {
+
+    DOM.copyButton.addEventListener(
+
+        "click",
+
+        copyPasswordToClipboard
+
+    );
 
 }
 
@@ -389,89 +933,43 @@ async function generatePassword() {
    COPY PASSWORD
    ============================================================ */
 
+async function copyPasswordToClipboard() {
 
-async function copyPassword() {
-
-    const password = generatedPassword.value;
+    const password =
+        state.currentPassword;
 
 
     if (!password) {
+
         return;
+
     }
-
-
-    const originalText = copyButton.textContent;
 
 
     try {
 
-        if (
-            navigator.clipboard &&
-            window.isSecureContext
-        ) {
-
-            await navigator.clipboard.writeText(
-                password
-            );
-
-        } else {
-
-            generatedPassword.removeAttribute(
-                "readonly"
-            );
+        await copyText(password);
 
 
-            generatedPassword.select();
-
-
-            generatedPassword.setSelectionRange(
-                0,
-                generatedPassword.value.length
-            );
-
-
-            const copied =
-                document.execCommand("copy");
-
-
-            generatedPassword.setAttribute(
-                "readonly",
-                ""
-            );
-
-
-            if (!copied) {
-
-                throw new Error(
-                    "Copy operation failed."
-                );
-
-            }
-
-        }
-
-
-        copyButton.textContent = "Copied!";
-
-
-        setTimeout(() => {
-
-            copyButton.textContent =
-                originalText;
-
-        }, 1500);
+        showCopySuccess();
 
 
     } catch (error) {
 
         console.error(
-            "[VedicPassGen Copy Error]",
+
+            "[VedicPassGen] Copy failed:",
+
             error
+
         );
 
 
         showError(
-            "Could not copy automatically. Please copy the password manually."
+
+            "Unable to copy the password automatically. " +
+            "Please select and copy it manually."
+
         );
 
     }
@@ -480,128 +978,584 @@ async function copyPassword() {
 
 
 /* ============================================================
-   RESEARCH ARCHITECTURE TOGGLE
+   COPY TEXT WITH FALLBACK
    ============================================================ */
 
+async function copyText(text) {
 
-function toggleArchitecture() {
+    if (
+        navigator.clipboard &&
+        window.isSecureContext
+    ) {
 
-    const isExpanded =
-        architectureToggle.getAttribute(
-            "aria-expanded"
-        ) === "true";
+        await navigator.clipboard.writeText(text);
+
+        return;
+
+    }
 
 
-    const newState = !isExpanded;
+    fallbackCopyText(text);
+
+}
 
 
-    architectureToggle.setAttribute(
-        "aria-expanded",
-        String(newState)
+function fallbackCopyText(text) {
+
+    const temporaryTextArea =
+        document.createElement("textarea");
+
+
+    temporaryTextArea.value =
+        text;
+
+
+    temporaryTextArea.setAttribute(
+
+        "readonly",
+
+        ""
+
     );
 
 
-    architectureContent.hidden =
-        !newState;
+    temporaryTextArea.style.position =
+        "fixed";
 
 
-    architectureIcon.textContent =
-        newState ? "×" : "+";
+    temporaryTextArea.style.opacity =
+        "0";
+
+
+    temporaryTextArea.style.pointerEvents =
+        "none";
+
+
+    document.body.appendChild(
+
+        temporaryTextArea
+
+    );
+
+
+    temporaryTextArea.select();
+
+
+    const successful =
+        document.execCommand("copy");
+
+
+    temporaryTextArea.remove();
+
+
+    if (!successful) {
+
+        throw new Error(
+
+            "Fallback clipboard operation failed."
+
+        );
+
+    }
 
 }
 
 
 /* ============================================================
-   KEYBOARD ACCESSIBILITY
+   COPY SUCCESS STATE
    ============================================================ */
 
+function showCopySuccess() {
 
-document.addEventListener(
-    "keydown",
-    (event) => {
+    const originalHTML =
+        DOM.copyButton.innerHTML;
 
-        if (
-            (event.ctrlKey || event.metaKey) &&
-            event.key === "Enter"
-        ) {
 
-            event.preventDefault();
+    DOM.copyButton.innerHTML = `
 
-            generatePassword();
+        <span
+            class="copy-icon"
+            aria-hidden="true"
+        >
+            ✓
+        </span>
+
+        <span>
+            Copied
+        </span>
+
+    `;
+
+
+    DOM.copyButton.classList.add(
+
+        "copy-success"
+
+    );
+
+
+    setTimeout(() => {
+
+        DOM.copyButton.innerHTML =
+            originalHTML;
+
+
+        DOM.copyButton.classList.remove(
+
+            "copy-success"
+
+        );
+
+    }, CONFIG.COPY_RESET_DELAY);
+
+}
+
+
+/* ============================================================
+   GENERATING STATE
+   ============================================================ */
+
+function setGeneratingState(isGenerating) {
+
+    state.isGenerating =
+        isGenerating;
+
+
+    DOM.generateButton.disabled =
+        isGenerating;
+
+
+    if (isGenerating) {
+
+        DOM.generateButton.dataset.originalHtml =
+            DOM.generateButton.innerHTML;
+
+
+        DOM.generateButton.innerHTML = `
+
+            <span
+                class="button-icon generating-spinner"
+                aria-hidden="true"
+            >
+                ◌
+            </span>
+
+            <span>
+                Generating Secure Password...
+            </span>
+
+        `;
+
+
+        DOM.generateButton.classList.add(
+
+            "is-generating"
+
+        );
+
+
+    } else {
+
+
+        const originalHTML =
+
+            DOM.generateButton.dataset.originalHtml;
+
+
+        if (originalHTML) {
+
+            DOM.generateButton.innerHTML =
+                originalHTML;
+
+
+            delete DOM.generateButton
+                .dataset.originalHtml;
 
         }
 
-    }
-);
 
+        DOM.generateButton.classList.remove(
 
-/* ============================================================
-   EVENT LISTENERS
-   ============================================================ */
+            "is-generating"
 
-
-lengthSlider.addEventListener(
-    "input",
-    updateSlider
-);
-
-
-generateButton.addEventListener(
-    "click",
-    generatePassword
-);
-
-
-copyButton.addEventListener(
-    "click",
-    copyPassword
-);
-
-
-architectureToggle.addEventListener(
-    "click",
-    toggleArchitecture
-);
-
-
-/* ============================================================
-   INITIALIZE
-   ============================================================ */
-
-
-function initializeApp() {
-
-    lengthSlider.min = MIN_LENGTH;
-    lengthSlider.max = MAX_LENGTH;
-
-
-    const currentLength =
-        Number(lengthSlider.value);
-
-
-    if (
-        currentLength < MIN_LENGTH ||
-        currentLength > MAX_LENGTH
-    ) {
-
-        lengthSlider.value =
-            DEFAULT_LENGTH;
+        );
 
     }
-
-
-    updateSlider();
-
-    resetResults();
-
-    hideError();
 
 }
 
 
 /* ============================================================
-   START APPLICATION
+   ERROR HANDLING
    ============================================================ */
 
+function handleGenerationError(error) {
 
-initializeApp();
+    let message =
+
+        "Unable to generate a secure password. " +
+        "Please try again.";
+
+
+    if (
+        error &&
+        typeof error.message === "string" &&
+        error.message.trim()
+    ) {
+
+        message =
+            error.message;
+
+    }
+
+
+    showError(message);
+
+}
+
+
+function showError(message) {
+
+    if (!DOM.errorMessage) {
+
+        console.error(
+
+            "[VedicPassGen]",
+
+            message
+
+        );
+
+        return;
+
+    }
+
+
+    DOM.errorMessage.textContent =
+        message;
+
+
+    DOM.errorMessage.hidden =
+        false;
+
+
+    DOM.errorMessage.setAttribute(
+
+        "role",
+
+        "alert"
+
+    );
+
+}
+
+
+function clearError() {
+
+    if (!DOM.errorMessage) {
+
+        return;
+
+    }
+
+
+    DOM.errorMessage.textContent =
+        "";
+
+
+    DOM.errorMessage.hidden =
+        true;
+
+}
+
+
+/* ============================================================
+   RESET INTERFACE
+   ============================================================ */
+
+function resetInterface() {
+
+    state.currentPassword =
+        "";
+
+
+    state.lastResult =
+        null;
+
+
+    DOM.passwordOutput.value =
+        "";
+
+
+    DOM.copyButton.disabled =
+        true;
+
+
+    updateText(
+
+        DOM.metricLevel,
+
+        "—"
+
+    );
+
+
+    updateText(
+
+        DOM.metricLength,
+
+        "—"
+
+    );
+
+
+    updateText(
+
+        DOM.metricEntropy,
+
+        "—"
+
+    );
+
+
+    updateText(
+
+        DOM.metricRating,
+
+        "—"
+
+    );
+
+
+    updateText(
+
+        DOM.groverEstimate,
+
+        "—"
+
+    );
+
+
+    if (DOM.entropyProgress) {
+
+        DOM.entropyProgress.style.width =
+            "0%";
+
+    }
+
+
+    if (DOM.entropyMarker) {
+
+        DOM.entropyMarker.style.left =
+            "0%";
+
+
+        DOM.entropyMarker.style.opacity =
+            "0";
+
+    }
+
+
+    if (DOM.strengthScaleLabel) {
+
+        DOM.strengthScaleLabel.textContent =
+            "Awaiting generation";
+
+
+        DOM.strengthScaleLabel.removeAttribute(
+
+            "data-rating"
+
+        );
+
+    }
+
+
+    clearError();
+
+}
+
+
+/* ============================================================
+   KEYBOARD SHORTCUTS
+   ============================================================ */
+
+function initializeKeyboardShortcuts() {
+
+    document.addEventListener(
+
+        "keydown",
+
+        handleKeyboardShortcut
+
+    );
+
+}
+
+
+function handleKeyboardShortcut(event) {
+
+    if (
+        event.ctrlKey &&
+        event.key === "Enter"
+    ) {
+
+        event.preventDefault();
+
+
+        generateSecurePassword();
+
+    }
+
+}
+
+
+/* ============================================================
+   API HEALTH CHECK
+   ============================================================ */
+
+async function checkApiHealth() {
+
+    const controller =
+        new AbortController();
+
+
+    const timeoutId = setTimeout(
+
+        () => controller.abort(),
+
+        5000
+
+    );
+
+
+    try {
+
+        const response = await fetch(
+
+            CONFIG.API_HEALTH,
+
+            {
+
+                method: "GET",
+
+                headers: {
+
+                    "Accept":
+                        "application/json"
+
+                },
+
+                signal: controller.signal
+
+            }
+
+        );
+
+
+        state.apiAvailable =
+            response.ok;
+
+
+        if (!response.ok) {
+
+            console.warn(
+
+                "[VedicPassGen] API health check failed."
+
+            );
+
+        }
+
+
+    } catch (error) {
+
+        state.apiAvailable =
+            false;
+
+
+        console.warn(
+
+            "[VedicPassGen] API health check unavailable:",
+
+            error.message
+
+        );
+
+
+    } finally {
+
+        clearTimeout(timeoutId);
+
+    }
+
+}
+
+
+/* ============================================================
+   SUCCESS ANNOUNCEMENT
+   ============================================================ */
+
+function announceSuccessfulGeneration() {
+
+    if (!DOM.announcement) {
+
+        return;
+
+    }
+
+
+    DOM.announcement.textContent =
+
+        "A new secure password has been generated.";
+
+
+    setTimeout(() => {
+
+        DOM.announcement.textContent =
+            "";
+
+    }, 2000);
+
+}
+
+
+/* ============================================================
+   HELPER — UPDATE TEXT
+   ============================================================ */
+
+function updateText(element, value) {
+
+    if (!element) {
+
+        return;
+
+    }
+
+
+    element.textContent =
+        value ?? "—";
+
+}
+
+
+/* ============================================================
+   HELPER — FORMAT NUMBER
+   ============================================================ */
+
+function formatNumber(value, decimals = 2) {
+
+    const number =
+        Number(value);
+
+
+    if (!Number.isFinite(number)) {
+
+        return "—";
+
+    }
+
+
+    return number.toFixed(decimals);
+
+}
