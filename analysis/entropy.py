@@ -19,6 +19,3 @@ def display_entropy(length: int) -> None:
     print(f"Character Set   : {len(CHARACTER_SET)}")
     print(f"Entropy         : {entropy:.2f} bits")
 
-
-if __name__ == "__main__":
-    display_entropy(16)

@@ -3,12 +3,10 @@ Unified research analysis runner for the
 Vedic Mathematics Password Generator.
 
 Runs:
-    1. Chi-square uniformity comparison
-    2. Shannon entropy analysis
-
-Avalanche analysis is kept separate because it evaluates
-the internal Vedic diffusion network rather than password
-character distribution.
+    1. Chi-square uniformity comparison   (analysis/chi_square.py)
+    2. Theoretical entropy                (analysis/entropy.py)
+    3. Shannon entropy analysis           (analysis/shannon_entropy.py)
+    4. Avalanche effect analysis          (analysis/avalanche.py)
 """
 
 from generator.password_generator import (
@@ -17,6 +15,15 @@ from generator.password_generator import (
 )
 
 from analysis.chi_square import chi_square_test
+from analysis.entropy import display_entropy
+from analysis.shannon_entropy import (
+    run_shannon_entropy_test,
+    display_shannon_entropy_results,
+)
+from analysis.avalanche import (
+    run_avalanche_test,
+    display_avalanche_results,
+)
 
 
 # ============================================================
@@ -25,6 +32,8 @@ from analysis.chi_square import chi_square_test
 
 PASSWORD_COUNT = 10_000
 PASSWORD_LENGTH = 20
+SHANNON_SAMPLE_COUNT = 100_000
+AVALANCHE_TRIAL_COUNT = 1_000
 
 
 # ============================================================
@@ -138,6 +147,78 @@ def run_chi_square_analysis():
 
 
 # ============================================================
+# THEORETICAL ENTROPY ANALYSIS
+# ============================================================
+
+def run_entropy_analysis():
+    """
+    Report the theoretical maximum entropy per character for the
+    configured password length, based purely on character-set size.
+    """
+
+    print()
+    print("=" * 70)
+    print("THEORETICAL ENTROPY ANALYSIS")
+    print("=" * 70)
+    print()
+
+    display_entropy(PASSWORD_LENGTH)
+
+
+# ============================================================
+# SHANNON ENTROPY ANALYSIS
+# ============================================================
+
+def run_shannon_analysis():
+    """
+    Measure the empirical Shannon entropy of generated passwords
+    and compare it against the theoretical maximum.
+    """
+
+    print()
+    print("=" * 70)
+    print("SHANNON ENTROPY ANALYSIS")
+    print("=" * 70)
+
+    print(
+        f"\nGenerating {SHANNON_SAMPLE_COUNT:,} passwords "
+        f"of length {PASSWORD_LENGTH} for entropy measurement..."
+    )
+
+    results = run_shannon_entropy_test(
+        password_length=PASSWORD_LENGTH,
+        sample_count=SHANNON_SAMPLE_COUNT,
+    )
+
+    print()
+    display_shannon_entropy_results(results)
+
+
+# ============================================================
+# AVALANCHE EFFECT ANALYSIS
+# ============================================================
+
+def run_avalanche_analysis():
+    """
+    Evaluate the internal Vedic diffusion network's avalanche
+    effect: how many output bits flip when a single input bit
+    is flipped.
+    """
+
+    print()
+    print("=" * 70)
+    print("AVALANCHE EFFECT ANALYSIS")
+    print("=" * 70)
+
+    print(f"\nRunning {AVALANCHE_TRIAL_COUNT:,} single-bit-flip trials...")
+
+    results = run_avalanche_test(trial_count=AVALANCHE_TRIAL_COUNT)
+
+    print()
+    display_avalanche_results(results)
+
+
+# ============================================================
 # MAIN ANALYSIS RUNNER
 # ============================================================
 
@@ -152,6 +233,9 @@ def main():
     print(f"Character set  : {len(CHARACTER_SET)} characters")
 
     run_chi_square_analysis()
+    run_entropy_analysis()
+    run_shannon_analysis()
+    run_avalanche_analysis()
 
     print()
     print("=" * 70)

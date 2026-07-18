@@ -77,8 +77,3 @@ def display_shannon_entropy_results(results: dict) -> None:
     print(f"Measured Entropy     : {results['measured_entropy']:.6f} bits/character")
     print(f"Theoretical Maximum  : {results['theoretical_maximum_entropy']:.6f} bits/character")
     print(f"Efficiency           : {results['efficiency_percentage']:.2f}%")
-
-
-if __name__ == "__main__":
-    results = run_shannon_entropy_test()
-    display_shannon_entropy_results(results)

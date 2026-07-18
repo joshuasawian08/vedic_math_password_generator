@@ -79,7 +79,3 @@ def display_avalanche_results(results: dict) -> None:
     print(f"Minimum Bits Changed    : {results['minimum_differing_bits']}")
     print(f"Maximum Bits Changed    : {results['maximum_differing_bits']}")
 
-
-if __name__ == "__main__":
-    results = run_avalanche_test()
-    display_avalanche_results(results)
